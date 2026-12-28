@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老闆來了！摸魚偽裝大作戰</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101923;--panel:#182633;--line:#304353;--muted:#9aafbb;--ink:#edf5f4;--mint:#5de4bc;--gold:#ffd36b;--red:#ff7777}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#263c49 0,transparent 48%),var(--bg);color:var(--ink);font-family:system-ui,"Microsoft JhengHei",sans-serif;min-height:100vh}
+button,input,select{font:inherit}button,select{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.shell{max-width:1320px;margin:auto;padding:26px 28px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:50px;height:50px;background:var(--gold);border-radius:15px;display:grid;place-items:center;color:#202c36;box-shadow:0 4px 0 #a37727;font-size:28px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--mint);font-weight:800}
+.top h1{font-size:clamp(22px,3vw,38px);letter-spacing:.02em;line-height:1.15;margin:4px 0 0}
+.quiet{border:1px solid var(--line);background:#1d2c39;color:var(--ink);border-radius:11px;padding:10px 14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:19px;background:var(--panel);overflow:hidden;box-shadow:0 12px 30px #080e1633}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px}
+.badge{display:inline-flex;align-items:center;gap:8px;border-radius:99px;background:#324453;padding:7px 12px;font-size:13px;font-weight:750}
+.dot{width:9px;height:9px;background:var(--gold);border-radius:50%;box-shadow:0 0 10px currentColor}
+.round{color:var(--muted);font-size:13px}
+.track{height:5px;background:#30404c}
+.track i{display:block;background:var(--mint);height:100%;width:100%;transition:width .12s linear}
+.stage{position:relative;aspect-ratio:760 / 440;overflow:hidden;background:#d8e6d2;isolation:isolate}
+.stage svg{width:100%;height:100%;display:block}
+.teacher-front{display:none}.stage[data-teacher="front"] .teacher-front{display:block}.stage[data-teacher="front"] .teacher-back{display:none}
+.stage[data-teacher="warn"] .teacher-back{display:block}.stage[data-teacher="warn"] .teacher-group{transform:translateX(4px) rotate(2deg);transform-origin:70% 70%}
+.stage .phone{display:none}.stage[data-pose="phone"] .phone{display:block}.stage[data-pose="phone"] .book{display:none}
+.stage .teacher-group{transition:transform .15s}
+.scene-tag{position:absolute;top:14px;left:14px;padding:7px 11px;border-radius:8px;background:#1b3440e8;color:white;font-weight:750;font-size:13px;box-shadow:0 3px 0 #11242a55}
+.stage[data-teacher="front"] .scene-tag{background:#b43537}.stage[data-teacher="warn"] .scene-tag{background:#9b6216}
+.timer{position:absolute;right:14px;top:14px;background:#17303be8;color:#fff;border-radius:10px;padding:6px 12px;text-align:center;font-variant-numeric:tabular-nums;font-weight:850;font-size:clamp(20px,3vw,32px);line-height:1.15}
+.timer small{display:block;font-size:10px;letter-spacing:.12em;color:#c6d9dc}
+.toast{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;white-space:nowrap;padding:9px 15px;border-radius:12px;color:#173029;background:var(--mint);font-weight:900;font-size:clamp(15px,2.5vw,26px);box-shadow:0 4px 0 #276e59;z-index:4}
+.toast.show{animation:pop .8s ease both}.toast.bad{background:var(--red);color:#481919;box-shadow:0 4px 0 #a63a3a}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.75)}18%,70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.overlay{position:absolute;inset:0;background:#122332ad;display:grid;place-items:center;padding:12px;z-index:3}
+.overlay[hidden]{display:none}
+.overlay-box{text-align:center;background:#172a37ed;border:1px solid #76939b;border-radius:17px;padding:18px 24px;max-width:88%;box-shadow:0 10px 30px #0a192055}
+.overlay-box h2{margin:3px 0 6px;font-size:clamp(21px,3vw,34px);color:var(--gold)}
+.overlay-box p{margin:0;color:#d4e3e6;font-size:14px}
+.controls{padding:16px 18px 18px}.stats{display:flex;gap:12px;margin-bottom:14px}
+.stat{flex:1;background:#111e29;border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-width:0}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:clamp(20px,3vw,30px);line-height:1.3;font-variant-numeric:tabular-nums;color:var(--gold)}
+#lives{color:var(--red);letter-spacing:2px;font-size:24px}
+.actions{display:flex;gap:10px}
+.action{flex:1;border:0;border-radius:12px;padding:14px 8px;font-weight:850;font-size:17px;box-shadow:0 4px 0 #27866d;background:var(--mint);color:#123429}
+.action.hide{background:var(--gold);box-shadow:0 4px 0 #aa7c29;color:#392908}
+.action:active:not(:disabled){transform:translateY(3px);box-shadow:none}.action:disabled{opacity:.4;cursor:default}
+.hint{color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0 0}
+.side{display:grid;gap:15px}.section{padding:17px}.section h2{font-size:18px;margin:0 0 13px}
+.field{display:block;font-size:13px;color:var(--muted);margin:11px 0 5px}
+.field-input{display:block;width:100%;padding:10px 11px;background:#101d28;border:1px solid #405563;border-radius:9px;color:var(--ink)}
+.primary{width:100%;border:0;border-radius:11px;padding:12px;background:var(--mint);color:#13372b;font-weight:850;margin-top:14px;box-shadow:0 3px 0 #25866d}
+.primary:disabled{opacity:.5;cursor:default}
+.board-head{display:flex;align-items:center;justify-content:space-between}.board-head h2{margin:0}
+.chip{font-size:11px;color:var(--mint);border:1px solid #386d61;border-radius:99px;padding:4px 8px}
+.board{list-style:none;margin:12px 0 0;padding:0}
+.board li{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.rank{width:25px;height:25px;display:grid;place-items:center;background:#273a49;border-radius:7px;color:var(--muted);font-size:12px;font-weight:800}
+.board li:nth-child(1) .rank{background:var(--gold);color:#48340d}.board li:nth-child(2) .rank{background:#b7c9d2;color:#263744}.board li:nth-child(3) .rank{background:#c8936e;color:#40291b}
+.board .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.points{font-weight:800;color:var(--gold)}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}.foot{color:var(--muted);font-size:12px;line-height:1.6;margin:14px 2px 0}
+.rules{display:grid;gap:9px;font-size:13px;color:#c6d5da;line-height:1.5}.rules b{color:var(--ink)}
+kbd{background:#304452;border:1px solid #49606c;border-radius:5px;padding:1px 5px;color:white;font-size:12px}
+.caught .stage{animation:shake .28s linear}@keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:17px}}
+@media(max-width:530px){.side{grid-template-columns:1fr}.shell{padding:10px}.mark{width:37px;height:37px;font-size:21px}.top{margin-bottom:13px}.hud,.controls{padding:11px}.scene-tag{top:7px;left:7px;font-size:11px}.timer{top:7px;right:7px}.overlay-box{padding:10px}.overlay-box p{font-size:11px}.action{font-size:14px}.stat{padding:7px}.stats{gap:5px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">👀</div>
+    <div><div class="eyebrow">CLOUDFLARE WORKER × D1</div><h1>老闆來了！摸魚偽裝大作戰</h1></div>
+  </div>
+  <button class="quiet" id="sound" aria-pressed="false">🔇 音效關</button>
+</header>
+<div class="layout">
+<section class="panel" id="game" aria-label="遊戲區">
+  <div class="hud">
+    <span class="badge" id="phase"><i class="dot"></i><span id="phaseText">連線中...</span></span>
+    <span class="round" id="round">第 -- 局</span>
+  </div>
+  <div class="track"><i id="progress"></i></div>
+  <div class="stage" id="stage" data-teacher="back" data-pose="book">
+    <svg viewBox="0 0 760 440" role="img" aria-label="教室裡的老師與學生桌面" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f1e8c9"/><stop offset="1" stop-color="#d8d6af"/></linearGradient>
+        <linearGradient id="boardG" x2="0" y2="1"><stop stop-color="#325e52"/><stop offset="1" stop-color="#22483f"/></linearGradient>
+        <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#dfaa69"/><stop offset="1" stop-color="#b67942"/></linearGradient>
+        <linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#697fd0"/><stop offset="1" stop-color="#435aab"/></linearGradient>
+        <pattern id="floor" width="100" height="40" patternUnits="userSpaceOnUse"><path d="M0 39H100 M50 0V40" stroke="#a79e78" opacity=".45"/></pattern>
+      </defs>
+      <path fill="url(#wall)" d="M0 0H760V305H0z"/><path fill="#b4b394" d="M0 292H760V440H0z"/><path fill="url(#floor)" d="M0 292H760V440H0z"/><path d="M0 287H760V298H0z" fill="#9b906b"/>
+      <rect x="138" y="29" width="477" height="229" rx="8" fill="#8e603a"/><rect x="145" y="36" width="463" height="213" rx="4" fill="url(#boardG)"/><path d="M155 43H599" stroke="#78a48a" opacity=".5"/>
+      <g fill="none" stroke="#c1ddc7" stroke-linecap="round" opacity=".72"><path d="M176 78h107m-107 7h74" stroke-width="3"/><path d="M185 113q18-20 36 0t36 0m-75 30h80m-74 16h57" stroke-width="2"/><path d="M534 66l13 15 26-30m-46 57h49m-47 8h34" stroke-width="3"/></g>
+      <rect x="131" y="249" width="491" height="9" rx="3" fill="#ac7949"/><rect x="184" y="244" width="30" height="5" rx="2" fill="#e9e5cc"/><rect x="222" y="244" width="21" height="5" rx="2" fill="#f2c26d"/>
+      <g><rect x="13" y="45" width="104" height="151" rx="5" fill="#9c805c"/><rect x="19" y="51" width="92" height="139" fill="#a6dce7"/><path d="M19 133l28-25 25 13 20-27 19 20v76H19z" fill="#7fae89"/><path d="M19 153l37-22 26 17 29-12v54H19z" fill="#668f6d"/><circle cx="89" cy="77" r="12" fill="#ffdf84"/><path d="M64 51v139M19 118h92" stroke="#e9d3aa" stroke-width="5"/></g>
+      <g><circle cx="683" cy="85" r="33" fill="#a67b4b"/><circle cx="683" cy="85" r="28" fill="#fff5d7"/><path d="M683 61v4m0 40v4m-24-24h4m40 0h4" stroke="#6d725f" stroke-width="2"/><path d="M683 69v16l14 7" stroke="#465763" stroke-width="3" stroke-linecap="round"/><circle cx="683" cy="85" r="3" fill="#465763"/></g>
+      <g opacity=".7"><path d="M649 220h82v60h-82z" fill="#ac8859"/><path d="M644 216h92v8h-92z" fill="#896743"/><path d="M657 190h13v26h-13z" fill="#628a9b"/><path d="M672 184h12v32h-12z" fill="#bd745a"/><path d="M686 194h15v22h-15z" fill="#e3bc69"/></g>
+      <g class="teacher-group">
+        <path d="M333 260q-25 25-28 68h150q-5-47-30-68z" fill="#394a69"/>
+        <path d="M327 162q-27 9-35 45l-12 52 20 7 24-48 1 64q49 18 103 0l1-63 22 45 21-9-15-57q-9-31-34-37z" fill="url(#shirt)" stroke="#344a87" stroke-width="3"/>
+        <path d="M280 251q-11 15-5 25 8 10 19 0l9-18m148 0 8 17q12 10 20 0 5-11-7-24" fill="#e5a67c" stroke="#bd795a" stroke-width="2"/>
+        <path d="M354 145v24q20 20 43 0v-26" fill="#db9973"/>
+        <g class="teacher-back"><path d="M330 103q-3-51 47-56 49-2 51 48l-5 35q-8 34-45 35-37 0-44-36z" fill="#df9e78"/><path d="M329 112q-12-18-3-39 8-27 35-31 15-13 37 1 30 5 35 33 7 20-9 45l-9 15q-20 19-42 18-25-3-36-23z" fill="#353443"/><path d="M338 73q12-24 36-26m-31 65q8 23 27 31m42-72q10 11 10 25" fill="none" stroke="#545063" stroke-width="4" stroke-linecap="round"/></g>
+        <g class="teacher-front"><ellipse cx="331" cy="111" rx="9" ry="14" fill="#dc9973"/><ellipse cx="423" cy="111" rx="9" ry="14" fill="#dc9973"/><path d="M333 84q1-35 44-36 46 0 46 39l-4 38q-7 34-42 37-34-3-42-36z" fill="#efb58a"/><path d="M330 98q-11-29 14-47 17-14 39-10 36-1 46 28 6 18-6 34l-8-27q-24 14-50-3-10 17-35 25" fill="#353443"/><g fill="none" stroke="#34384b" stroke-width="4"><rect x="340" y="96" width="32" height="22" rx="7"/><rect x="385" y="96" width="32" height="22" rx="7"/><path d="M372 104h13"/></g><g fill="#343443"><circle cx="357" cy="106" r="3"/><circle cx="400" cy="106" r="3"/></g><path d="M368 136q10-7 20 0" fill="none" stroke="#864a43" stroke-width="4" stroke-linecap="round"/></g>
+      </g>
+      <path d="M0 333l54-28h652l54 28v107H0z" fill="url(#desk)"/><path d="M0 333h760v15H0z" fill="#a76b38"/><path d="M0 351h760" stroke="#edbd80" stroke-width="3" opacity=".65"/><g stroke="#976238" opacity=".3" fill="none"><path d="M30 384q85-14 174 0m-165 30q84-13 160-4m338-44q79-10 183 0m-122 40q72-10 132-5"/></g>
+      <g transform="translate(88 289) rotate(-7)"><rect x="0" y="8" width="85" height="36" rx="4" fill="#3d7294"/><path d="M4 12h76v25H4z" fill="#f0e3bd"/><path d="M4 17h72m-72 6h72m-72 6h72" stroke="#c5b492"/><path d="M0 5l77-3 8 9L5 14z" fill="#518bae"/></g>
+      <g class="book" transform="translate(246 309)"><path d="M0 16q64-29 129-6 58-24 130 3l16 67q-77-21-144 1Q62 61-15 81z" fill="#427d89"/><path d="M0 9q64-22 129 0 61-22 130 0l10 61q-73-19-138 2Q65 52-9 71z" fill="#fff3d1" stroke="#c4ae86" stroke-width="2"/><path d="M129 9l2 63" stroke="#c4ae86" stroke-width="3"/><g stroke="#c7b995" stroke-width="2" fill="none"><path d="M13 22q49-15 100 0m-103 9q51-14 103 0m-105 9q50-13 106 1m-109 8q54-11 106 1m39-27q49-14 98 0m-97 9q52-14 100 0m-99 10q48-13 102-1m-100 10q50-11 102-2"/></g></g>
+      <g class="phone" transform="translate(346 297) rotate(8)"><rect x="0" y="0" width="79" height="123" rx="13" fill="#233440" stroke="#14232e" stroke-width="4"/><rect x="6" y="9" width="67" height="101" rx="8" fill="#55b7c1"/><path d="M6 72l23-24 16 15 28-31v70H6z" fill="#328e9c"/><circle cx="52" cy="29" r="10" fill="#ffe080"/><path d="M29 5h21" stroke="#0e1b25" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="116" r="3" fill="#81969e"/></g>
+      <g transform="translate(578 330) rotate(14)"><path d="M0 0h76l12 5-12 5H0z" fill="#f4cb54"/><path d="M76 0l12 5-12 5z" fill="#dab58b"/><path d="M85 3l5 2-5 2z" fill="#3d4146"/><rect width="8" height="10" rx="2" fill="#e68380"/></g>
+    </svg>
+    <div class="scene-tag" id="teacherTag">老師背對中</div>
+    <div class="timer"><small id="timerLabel">倒數</small><span id="clock">--:--</span></div>
+    <div class="overlay" id="overlay">
+      <div class="overlay-box">
+        <div class="eyebrow" id="overlayKicker">SYNCING</div>
+        <h2 id="overlayTitle">正在連線至伺服器...</h2>
+        <p id="overlayText">取得目前局數與共同時間軸中，請稍候。</p>
+      </div>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </div>
+  <div class="controls">
+    <div class="stats">
+      <div class="stat"><span>目前分數</span><strong id="score">0</strong></div>
+      <div class="stat"><span>剩餘生命</span><strong id="lives">♥♥♥</strong></div>
+      <div class="stat"><span>成功摸魚</span><strong id="hits">0</strong></div>
+    </div>
+    <div class="actions">
+      <button class="action" id="fish" disabled>📱 摸魚 +10</button>
+      <button class="action hide" id="hide" disabled>📚 認真上課</button>
+    </div>
+    <p class="hint">老師背對時點「摸魚」得分。聽到提示或看到轉身警告時，立刻按 <kbd>空白鍵</kbd> 收起手機。也可按 <kbd>M</kbd> 摸魚。</p>
+  </div>
+</section>
+<aside class="side">
+  <section class="panel section">
+    <h2>玩家資訊</h2>
+    <label class="field" for="nickname">玩家暱稱</label>
+    <input class="field-input" id="nickname" maxlength="16" value="摸魚同學" autocomplete="off">
+    <p class="hint" id="syncInfo">已與 Cloudflare Worker 共同時間軸同步。每局 90 秒（等待 15 / 遊戲 60 / 結算 15 秒）。</p>
+  </section>
+  <section class="panel section">
+    <div class="board-head"><h2>🏆 本局排行榜</h2><span class="chip" id="boardChip">D1 TOP 10</span></div>
+    <ol class="board" id="board"></ol>
+  </section>
+  <section class="panel section">
+    <h2>玩法提示</h2>
+    <div class="rules">
+      <div><b>🟢 背對</b> 快速點擊摸魚，每次加 10 分。</div>
+      <div><b>🟡 轉身預告</b> 老師快轉過來了，先收手機。</div>
+      <div><b>🔴 面向</b> 手機還在桌上會扣一命。被抓到會自動收起。</div>
+      <div><b>♥ 生命歸零</b> 停止操作並留在本局，等 Server 進入結算。</div>
+    </div>
+  </section>
+</aside>
+</div>
+<p class="foot" id="statusFoot">連線狀態：初始化中...</p>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  // ★ 請將這裡換成你的 Cloudflare Worker 網址（結尾不要加斜線）
+  const API_BASE = 'https://cloud-fimalcase.alice2005921.workers.dev';
+
+  const $ = id => document.getElementById(id);
+  const ui = Object.fromEntries(
+    ['stage','game','phase','phaseText','round','progress','teacherTag','clock','timerLabel',
+     'overlay','overlayKicker','overlayTitle','overlayText','toast','score','lives','hits',
+     'fish','hide','nickname','sound','board','boardChip','statusFoot']
+      .map(k => [k, $(k)])
+  );
+
+  const labels = { WAITING: '等待新局', PLAYING: '遊戲進行中', RESULT: '排行榜結算' };
+  let serverOffsetMs = 0; // serverTime - Date.now()
+  let roundId = 0;
+  let phase = '';
+  let phaseStart = 0;
+  let phaseEnd = 0;
+  let schedule = [];
+
+  let joinedRound = 0;    // 玩家成功準備參賽的局數
+  let score = 0, hits = 0, lives = 3, pose = 'book', teacher = 'back';
+  let submittedRound = 0; // 避免重複上傳同一局
+  let lastBoardRound = 0;
+  let soundOn = false, audioCtx = null, toastTimer, syncing = false;
+
+  const savedName = localStorage.getItem('slacker_nickname');
+  if (savedName) ui.nickname.value = savedName;
+  ui.nickname.addEventListener('input', () => {
+    localStorage.setItem('slacker_nickname', ui.nickname.value.trim());
+  });
+
+  function serverNow() { return Date.now() + serverOffsetMs; }
+
+  function beep(freq = 520, duration = 0.08) {
+    if (!soundOn) return;
+    try {
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.055, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + duration);
+    } catch (e) {}
+  }
+
+  function notice(msg, bad = false) {
+    ui.toast.textContent = msg;
+    ui.toast.className = 'toast' + (bad ? ' bad' : '');
+    void ui.toast.offsetWidth;
+    ui.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 850);
+  }
+
+  function canPlay() {
+    return phase === 'PLAYING' && joinedRound === roundId && lives > 0;
+  }
+
+  function updateStats() {
+    ui.score.textContent = score.toLocaleString('zh-TW');
+    ui.hits.textContent = hits;
+    ui.lives.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
+    ui.stage.dataset.pose = pose;
+    ui.fish.disabled = !canPlay();
+    ui.hide.disabled = !canPlay();
+    ui.nickname.disabled = phase === 'PLAYING' && joinedRound === roundId;
+  }
+
+  function setTeacher(state) {
+    if (state === teacher) return;
+    teacher = state;
+    ui.stage.dataset.teacher = state;
+    ui.teacherTag.textContent = {
+      back: '🟢 老師背對中',
+      warn: '🟡 老師準備轉身！',
+      front: '🔴 老師看過來了！'
+    }[state];
+
+    if (canPlay() && state === 'warn') beep(760, 0.16);
+    if (canPlay() && state === 'front') {
+      beep(250, 0.12);
+      if (pose === 'phone') {
+        lives = Math.max(0, lives - 1);
+        pose = 'book';
+        updateStats();
+        notice('被抓到了！ −1 命', true);
+        ui.game.classList.remove('caught');
+        void ui.game.offsetWidth;
+        ui.game.classList.add('caught');
+        if (lives === 0) holdFailed();
+      }
+    }
+  }
+
+  function holdFailed() {
+    pose = 'book';
+    updateStats();
+    ui.overlay.hidden = false;
+    ui.overlayKicker.textContent = 'GAME OVER';
+    ui.overlayTitle.textContent = '被老師抓到了！';
+    ui.overlayText.textContent = '本局操作已結束，請繼續等待 Server 進入排行榜結算。';
+    beep(180, 0.2);
+  }
+
+  function renderBoard(entries, rId) {
+    ui.boardChip.textContent = `第 ${String(rId).padStart(2, '0')} 局 D1 TOP 10`;
+    ui.board.replaceChildren();
+    if (!entries || !entries.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '本局尚無成績紀錄';
+      ui.board.append(li);
+      return;
+    }
+    entries.forEach((e, i) => {
+      const li = document.createElement('li');
+      for (const [cls, txt] of [['rank', String(i + 1)], ['name', e.nickname], ['points', String(e.score)]]) {
+        const el = document.createElement('span');
+        el.className = cls;
+        el.textContent = txt;
+        li.append(el);
+      }
+      ui.board.append(li);
+    });
+  }
+
+  async function fetchLeaderboard(targetRound) {
+    try {
+      const res = await fetch(`${API_BASE}/api/leaderboard?roundId=${targetRound}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      renderBoard(data.entries, data.roundId);
+    } catch (e) {
+      ui.statusFoot.textContent = '排行榜讀取失敗，請確認 Worker API 網址。';
+    }
+  }
+
+  async function submitScore(targetRound) {
+    if (submittedRound === targetRound || joinedRound !== targetRound) return;
+    submittedRound = targetRound;
+    const nickname = ui.nickname.value.trim() || '摸魚同學';
+    try {
+      await fetch(`${API_BASE}/api/score`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roundId: targetRound, nickname, score, hits }),
+      });
+      await fetchLeaderboard(targetRound);
+    } catch (e) {
+      ui.statusFoot.textContent = '成績上傳失敗，請檢查網路與 Worker 設定。';
+    }
+  }
+
+  function applyState(data) {
+    const prevPhase = phase;
+    const prevRound = roundId;
+
+    serverOffsetMs = data.serverTime - Date.now();
+    roundId = data.roundId;
+    phase = data.phase;
+    phaseStart = data.phaseStart;
+    phaseEnd = data.phaseEnd;
+    schedule = Array.isArray(data.schedule) ? data.schedule : [];
+
+    ui.phaseText.textContent = labels[phase] || phase;
+    ui.phase.querySelector('.dot').style.background = {
+      WAITING: '#ffd36b', PLAYING: '#5de4bc', RESULT: '#8dbbff'
+    }[phase] || '#ffd36b';
+    ui.round.textContent = `第 ${String(roundId).padStart(2, '0')} 局`;
+    ui.timerLabel.textContent = phase === 'RESULT' ? '下局倒數' : '倒數';
+    ui.statusFoot.textContent = `已同步 Worker 時間 · 局數 #${roundId} · 階段 ${phase}`;
+
+    // 階段轉換處理
+    if (phase === 'WAITING') {
+      // 在等待階段進站或停留，自動報名本局
+      if (joinedRound !== roundId) {
+        joinedRound = roundId;
+        score = 0; hits = 0; lives = 3; pose = 'book';
+      }
+      teacher = 'front'; setTeacher('back');
+      ui.overlay.hidden = false;
+      ui.overlayKicker.textContent = 'WAITING';
+      ui.overlayTitle.textContent = '下一局準備中';
+      ui.overlayText.textContent = '請輸入暱稱，倒數歸零後所有玩家同步開局！';
+      if (prevRound !== roundId || prevPhase !== phase) {
+        fetchLeaderboard(roundId > 1 ? roundId - 1 : roundId);
+      }
+    } else if (phase === 'PLAYING') {
+      if (joinedRound === roundId) {
+        // 已報名本局
+        if (prevPhase === 'WAITING') {
+          score = 0; hits = 0; lives = 3; pose = 'book';
+          beep(620, 0.15);
+        }
+        if (lives > 0) {
+          ui.overlay.hidden = true;
+        } else {
+          holdFailed();
+        }
+      } else {
+        // 遊戲進行中才進站 → 等待下一局
+        pose = 'book';
+        ui.overlay.hidden = false;
+        ui.overlayKicker.textContent = 'IN PROGRESS';
+        ui.overlayTitle.textContent = '本局進行中';
+        ui.overlayText.textContent = '您在中途進入，請稍候剩餘時間結束，下一局一起參賽！';
+      }
+    } else if (phase === 'RESULT') {
+      pose = 'book';
+      ui.overlay.hidden = false;
+      ui.overlayKicker.textContent = 'RESULT';
+      if (joinedRound === roundId) {
+        ui.overlayTitle.textContent = `${score.toLocaleString('zh-TW')} 分！`;
+        ui.overlayText.textContent = `${lives ? '下課結算' : '生命用完'} · 成功摸魚 ${hits} 次 · 成績已寫入 D1`;
+        if (prevPhase !== 'RESULT') {
+          beep(450, 0.18);
+          submitScore(roundId);
+        }
+      } else {
+        ui.overlayTitle.textContent = '本局結算中';
+        ui.overlayText.textContent = '右側顯示本局 D1 前十名排行榜，倒數後進入新局等待。';
+      }
+      if (lastBoardRound !== roundId || prevPhase !== 'RESULT') {
+        lastBoardRound = roundId;
+        fetchLeaderboard(roundId);
+      }
+    }
+
+    updateStats();
+  }
+
+  async function syncState() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      const res = await fetch(`${API_BASE}/api/state`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      applyState(data);
+    } catch (e) {
+      ui.statusFoot.textContent = '無法連線到 Cloudflare Worker，請檢查 API_BASE 網址與 CORS 設定。';
+    } finally {
+      syncing = false;
+    }
+  }
+
+  function tick() {
+    if (phaseEnd > 0) {
+      const now = serverNow();
+      const leftMs = Math.max(0, phaseEnd - now);
+      const leftSec = Math.ceil(leftMs / 1000);
+      ui.clock.textContent =
+        String(Math.floor(leftSec / 60)).padStart(2, '0') + ':' + String(leftSec % 60).padStart(2, '0');
+      const totalMs = Math.max(1, phaseEnd - phaseStart);
+      ui.progress.style.width = Math.max(0, Math.min(100, (leftMs / totalMs) * 100)) + '%';
+
+      if (phase === 'PLAYING' && schedule.length) {
+        const elapsed = Math.max(0, (now - phaseStart) / 1000);
+        let state = 'back';
+        for (const s of schedule) {
+          if (s.at > elapsed) break;
+          state = s.state;
+        }
+        setTeacher(state);
+      }
+
+      // 階段到期時立刻向 Server 校正
+      if (now >= phaseEnd) syncState();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function fish() {
+    if (!canPlay()) return;
+    pose = 'phone';
+    if (teacher === 'front') {
+      lives = Math.max(0, lives - 1);
+      pose = 'book';
+      notice('老師看到了！ −1 命', true);
+      beep(200, 0.12);
+      updateStats();
+      if (lives === 0) holdFailed();
+      return;
+    }
+    if (teacher === 'warn') {
+      notice('快收手機！', true);
+      beep(700, 0.1);
+      updateStats();
+      return;
+    }
+    score += 10;
+    hits++;
+    notice('+10');
+    beep(510 + (hits % 5) * 55, 0.055);
+    updateStats();
+  }
+
+  function hide() {
+    if (!canPlay()) return;
+    pose = 'book';
+    updateStats();
+    notice('手機已收好');
+    beep(340, 0.055);
+  }
+
+  ui.fish.addEventListener('click', fish);
+  ui.hide.addEventListener('click', hide);
+  document.addEventListener('keydown', e => {
+    if (['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName) && e.code === 'Space') return;
+    if (!canPlay() || e.repeat) return;
+    if (e.code === 'Space') { e.preventDefault(); hide(); }
+    else if (e.code === 'KeyM') { e.preventDefault(); fish(); }
+  });
+  ui.sound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    ui.sound.textContent = soundOn ? '🔊 音效開' : '🔇 音效關';
+    ui.sound.setAttribute('aria-pressed', String(soundOn));
+    if (soundOn) beep(600, 0.1);
+  });
+
+  // 進站立即同步、每 3 秒校正一次、切回分頁時立即重新校正
+  syncState();
+  setInterval(syncState, 3000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncState();
+  });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
